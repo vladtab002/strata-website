@@ -12,7 +12,7 @@ body { background: #0B0B0B; }
 .sheet:last-child { position: relative; top: 0; }
 
 /* Inside each sheet (built by js/sheets.js): shadows, then the body that bends */
-.sheet-body { position: relative; z-index: 0; }
+.sheet-body { position: relative; z-index: 0; min-height: var(--frame, calc(100vh - 76px)); display: flex; flex-direction: column; justify-content: center; }
 .sheet-paper, .sheet-cast, .sheet-shade { position: absolute; pointer-events: none; }
 .sheet-paper { inset: 0; z-index: -1; background: var(--ink); border-radius: 6px 6px 0 0; }
 .sheet:first-child .sheet-paper { border-radius: 0; }

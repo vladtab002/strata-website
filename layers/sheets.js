@@ -104,6 +104,8 @@
     var vh = window.innerHeight, head = header ? header.offsetHeight : 0;
     var acc = wrap.getBoundingClientRect().top + window.scrollY;
     L.vh = vh; L.head = head;
+    // Every sheet covers at least the whole screen under the header, so nothing below peeks out
+    wrap.style.setProperty('--frame', (vh - head) + 'px');
     sheets.forEach(function (s, i) {
       var h = s.offsetHeight;
       L.tops[i] = acc; L.heights[i] = h;
