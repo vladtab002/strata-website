@@ -213,9 +213,19 @@
   }
 
   // ---- Playing a landing or a lift-off ----
+  // Touch screens keep scrolling on their own after a flick. While a sheet is flying, the page is
+  // locked (which also stops that momentum), so a fast flick lands one page at a time.
+  var touch = window.matchMedia('(pointer: coarse)');
+  function lock(on) { if (touch.matches) root.classList.toggle('sheet-lock', on); }
+
   function play(i, dir) {
-    var y0 = window.scrollY;
+    lock(true);
     var y1 = dir === 'in' ? rest(i) : Math.max(arrive(i), rest(i - 1));
+    // A flick may have carried the page past this sheet's start: begin from where this sheet takes over
+    var y0 = window.scrollY;
+    if (dir === 'in') y0 = Math.min(Math.max(y0, arrive(i)), y1);
+    else y0 = Math.max(Math.min(y0, rest(i)), y1);
+    jump(y0);
     var ms = still.matches ? 1 : dir === 'in' ? LAND_MS : LIFT_MS;
     if (dir === 'out') landed[i] = false;
     anim = { i: i, dir: dir, y0: y0, y1: y1, t0: performance.now(), ms: ms };
@@ -231,6 +241,7 @@
     var done = anim; anim = null;
     jump(done.y1);
     lastY = done.y1;
+    lock(false);
     if (done.dir === 'in') {
       landed[done.i] = true;
       if (!clicked[done.i]) {   // first landing of this visit: click into place
@@ -292,7 +303,7 @@
     if (!el) return false;
     var top = flowTop(el);
     if (top === null) return false;
-    anim = null;
+    anim = null; lock(false);
     var i = sheets.indexOf(el.closest('.sheet'));
     var y = Math.max(rest(i), top - L.head + 1);
     jump(y);
@@ -307,7 +318,7 @@
     var id = a.getAttribute('href').slice(1);
     if (id === 'main') return;
     e.preventDefault();
-    if (id === 'top') { anim = null; jump(0); syncLanded(); lastY = 0; render(performance.now()); return; }
+    if (id === 'top') { anim = null; lock(false); jump(0); syncLanded(); lastY = 0; render(performance.now()); return; }
     if (go(id)) history.replaceState(null, '', '#' + id);
   });
 

@@ -5,7 +5,8 @@
    As it lands it flattens and the shadow tightens; the sheet underneath sinks
    back and dims. */
 
-body { background: #0B0B0B; }
+body { background: #0B0B0B; overflow-x: clip; } /* clip, not hidden: keeps the window as the only scroller, so the lock below works */
+html.sheet-lock { overflow: hidden; } /* while a sheet lands on a touch screen: no scrolling, no momentum */
 .sheets { display: block; overflow-x: clip; }
 
 .sheet { position: sticky; top: var(--stick, 0px); backface-visibility: hidden; transform-origin: 50% calc(100% - min(50vh, 50%)); }
